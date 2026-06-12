@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journal Bourse</title>
+<meta name="description" content="Journal de trading - Galerie de captures boursières, 100% statique pour GitHub Pages">
+<style>
+:root {
+  --bg: #0a0f1a;
+  --bg2: #0f1729;
+  --card: #141f32;
+  --card2: #18263d;
+  --accent: #00e5b8;
+  --accent2: #3b82f6;
+  --red: #ff5470;
+  --green: #00e5b8;
+  --text: #e9eef7;
+  --muted: #8b9bb8;
+  --border: #253550;
+  --shadow: 0 18px 50px rgba(0,0,0,.45);
+  --radius: 18px;
+  --paper: #f7f8fa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: 
+    radial-gradient(1100px 700px at 85% -15%, #162844 0%, transparent 55%),
+    radial-gradient(800px 600px at -10% 20%, #0f1d33 0%, transparent 50%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(14px);
+  background: rgba(10,15,26,0.78);
+  border-bottom: 1px solid #1c2a40;
+}
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 800;
+  font-size: 1.32rem;
+  letter-spacing: -0.3px;
+}
+.logo-icon {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #03141d;
+  box-shadow: 0 6px 22px rgba(0,229,184,.22);
+}
+.header-stats { display: flex; gap: 28px; font-size: 0.82rem; color: var(--muted);}
+.header-stats strong { color: var(--text); display: block; font-size: 1.25rem; font-weight: 750;}
+
+.wrap {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1020px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* Panels */
+.panel {
+  background: linear-gradient(180deg, #151f33, #121b2c);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.panel-pad { padding: 24px 24px; }
+.panel h2 { font-size: 1.12rem; margin-bottom: 14px; font-weight: 700; }
+.muted { color: var(--muted); font-size: 0.88rem;}
+
+/* Form */
+label { display: block; font-size: 0.73rem; text-transform: uppercase; letter-spacing: .07em; color: #8fa3c3; margin-bottom: 6px; font-weight: 700;}
+input[type="text"], input[type="date"], input[type="number"], textarea, select {
+  width: 100%;
+  background: #0c1424;
+  border: 1px solid #2a3a56;
+  color: var(--text);
+  border-radius: 11px;
+  padding: 11px 13px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border .15s, box-shadow .15s;
+  font-family: inherit;
+}
+input:focus, textarea:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+textarea { min-height: 92px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { margin-bottom: 14px; }
+
+.upload-box {
+  border: 1.5px dashed #3a4f72;
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  background: #0e1728;
+  cursor: pointer;
+  transition: .15s;
+}
+.upload-box:hover, .upload-box.dragover { border-color: var(--accent); background: #0f2034; }
+
+/* PREVIEW A4 */
+.upload-preview {
+  margin-top: 12px;
+  width: 100%;
+  aspect-ratio: 210 / 297; /* A4 portrait */
+  background: var(--paper);
+  border-radius: 12px;
+  border: 1px solid #d8dde5;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.06);
+}
+.upload-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto; height: auto;
+  object-fit: contain;
+  display: block;
+}
+.upload-preview span { color: #6b7a90; font-size: .85rem; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, var(--accent), #2ea8ff);
+  color: #032017;
+  font-weight: 800;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 18px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: transform .08s, filter .15s;
+  width: 100%;
+}
+.btn:hover { filter: brightness(1.07); }
+.btn:active { transform: translateY(1px); }
+.btn-secondary { background: #1f2d47; color: var(--text); font-weight: 650; }
+.btn-secondary:hover { background: #263756; }
+.btn-danger { background: transparent; color: #ff7a93; border: 1px solid #3b2638; font-weight: 650; }
+.btn-danger:hover { background: rgba(255,85,119,0.07); }
+.btn-sm { padding: 6px 10px; font-size: .78rem; border-radius: 8px; width: auto;}
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center;
+}
+.toolbar input[type="search"] { max-width: 280px; }
+.flex-spacer { flex: 1; }
+
+/* GALLERY - FICHES A4 compactes */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: #151f33;
+  border: 1px solid #24324a;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+}
+.card:hover { transform: translateY(-3px); border-color: #324866; box-shadow: 0 14px 40px rgba(0,0,0,.42); }
+
+/* ENCADRÉ A4 */
+.card-img-wrap {
+  background: var(--paper);
+  width: 100%;
+  /* A4 portrait - beau rectangle */
+  aspect-ratio: 210 / 297;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  cursor: zoom-in;
+  border-bottom: 1px solid #dde2e9;
+}
+.card-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto; height: auto;
+  object-fit: contain; /* PHOTO ENTIÈRE, jamais cropée */
+  display: block;
+}
+/* petit liseré couleur en haut de la fiche */
+.card-stripe { height: 4px; width: 100%; }
+.stripe-long { background: linear-gradient(90deg, #00e5b8, #2ea8ff); }
+.stripe-short { background: linear-gradient(90deg, #ff5470, #ff9a6b); }
+.stripe-watch { background: linear-gradient(90deg, #8b9bb8, #5b6b85); }
+
+.card-body { padding: 12px 13px 13px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ticker {
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: .01em;
+}
+.badge {
+  font-size: .65rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.badge-long { background: rgba(0,229,184,.11); color: #00e5b8; border: 1px solid rgba(0,229,184,.24);}
+.badge-short { background: rgba(255,84,112,.1); color: #ff7a92; border: 1px solid rgba(255,84,112,.22);}
+.badge-watch { background: rgba(139,155,184,.1); color: #a9b8d2; border: 1px solid rgba(139,155,184,.2);}
+
+.card-meta { color: #8ea0bb; font-size: .78rem; display: flex; gap: 10px; flex-wrap: wrap;}
+.card-note { font-size: .84rem; color: #c8d6ea; white-space: pre-wrap; line-height: 1.45;}
+.card-actions { margin-top: auto; padding-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #22314a;}
+
+.empty-state {
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 56px 22px;
+  text-align: center;
+  color: var(--muted);
+  grid-column: 1 / -1;
+  background: rgba(255,255,255,.015);
+}
+
+footer { text-align: center; color: #6d7f9c; font-size: .8rem; padding: 44px 0 10px; }
+
+/* Lightbox */
+.lightbox {
+  position: fixed; inset: 0;
+  background: rgba(3,6,11,.9);
+  backdrop-filter: blur(7px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 30px;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 96vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 20px 80px rgba(0,0,0,.6);
+  background: #fff;
+}
+.lightbox-close {
+  position: absolute; top: 18px; right: 22px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.16);
+  color: #fff; font-size: 1.15rem;
+  border-radius: 10px;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed; bottom: 22px; right: 22px;
+  background: #18263d;
+  border: 1px solid #2f4362;
+  color: var(--text);
+  padding: 11px 16px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(10px);
+  transition: .2s;
+  z-index: 300;
+  font-size: .89rem;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.small-hint { font-size: .78rem; color: var(--muted); margin-top: 8px;}
+hr.soft { border: none; border-top: 1px solid #22324a; margin: 18px 0;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">₿</div>
+      <div>Journal Bourse</div>
+    </div>
+    <div class="header-stats">
+      <div><strong id="stat-count">0</strong><span>Fiches</span></div>
+      <div><strong id="stat-tickers">0</strong><span>Tickers</span></div>
+      <div><strong id="stat-storage">0 MB</strong><span>Stockage</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid-2">
+    <!-- FORMULAIRE -->
+    <aside class="panel panel-pad" style="position: sticky; top: 92px;">
+      <h2>Nouvelle fiche</h2>
+      <p class="muted" style="margin-bottom:16px">Capture de graphique + notes. 100% local, parfait pour GitHub Pages.</p>
+      
+      <form id="tradeForm">
+        <input type="file" id="imageInput" accept="image/*" hidden>
+        <div class="form-group">
+          <label for="imageInput">Image / Capture A4 *</label>
+          <div class="upload-box" id="uploadBox">
+            <div>📤 Cliquez ou glissez une image ici</div>
+            <div class="muted" style="margin-top:4px; font-size:.8rem">PNG, JPG, WEBP</div>
+          </div>
+          <div class="upload-preview" id="uploadPreview"><span>Format A4 portrait – image entière</span></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ticker</label>
+            <input type="text" id="f_ticker" placeholder="AAPL, TSLA, CAC..." required>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="f_date">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Sens</label>
+            <select id="f_side">
+              <option value="long">Long</option>
+              <option value="short">Short</option>
+              <option value="watch">Watchlist</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Timeframe</label>
+            <input type="text" id="f_tf" placeholder="1D, 4H, 15m...">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prix entrée</label>
+            <input type="number" step="any" id="f_entry" placeholder="182.45">
+          </div>
+          <div class="form-group">
+            <label>Prix sortie</label>
+            <input type="number" step="any" id="f_exit" placeholder="195.00">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Notes / Setup</label>
+          <textarea id="f_notes" placeholder="Breakout, pullback, RR..."></textarea>
+        </div>
+
+        <button class="btn" type="submit" id="submitBtn">+ Ajouter à la galerie</button>
+        <button class="btn btn-secondary" type="button" id="cancelEditBtn" style="display:none; margin-top:8px;">Annuler l'édition</button>
+        <p class="small-hint">Images stockées en base64 dans localStorage. Exportez régulièrement en JSON.</p>
+      </form>
+
+      <hr class="soft">
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" id="btnExport">Exporter JSON</button>
+        <button class="btn btn-secondary btn-sm" id="btnImport">Importer</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+        <button class="btn btn-danger btn-sm" id="btnClear" style="margin-left:auto">Tout effacer</button>
+      </div>
+    </aside>
+
+    <!-- GALERIE -->
+    <main>
+      <div class="panel panel-pad" style="margin-bottom:20px">
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="Rechercher ticker, note...">
+          <select id="filterSide" style="width:auto">
+            <option value="">Tous les sens</option>
+            <option value="long">Long</option>
+            <option value="short">Short</option>
+            <option value="watch">Watchlist</option>
+          </select>
+          <div class="flex-spacer"></div>
+          <span class="muted" id="resultCount" style="font-size:.85rem"></span>
+        </div>
+      </div>
+
+      <div class="gallery" id="gallery"></div>
+
+      <footer>
+        Journal Bourse • Fiches format A4 • Single-file HTML pour GitHub Pages<br>
+        Données locales uniquement.
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <img id="lightboxImg" alt="">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'journal_bourse_v1';
+let trades = [];
+let currentImageDataUrl = null;
+let editingId = null;
+
+const $ = s => document.querySelector(s);
+
+function load() {
+  try { trades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ trades = [] }
+}
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(trades)); updateStats(); }
+function updateStats(){
+  $('#stat-count').textContent = trades.length;
+  const tickers = new Set(trades.map(t=>t.ticker.toUpperCase()).filter(Boolean));
+  $('#stat-tickers').textContent = tickers.size;
+  try {
+    const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+    $('#stat-storage').textContent = (bytes/1024/1024).toFixed(2) + ' MB';
+  } catch(e){}
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+function render(){
+  const q = $('#searchInput').value.toLowerCase().trim();
+  const sideFilter = $('#filterSide').value;
+  const gallery = $('#gallery');
+  let list = [...trades].sort((a,b)=> (b.date||'').localeCompare(a.date||'') || b.createdAt - a.createdAt);
+  if(q) list = list.filter(t => (t.ticker+' ' + t.notes+' ' + t.tf).toLowerCase().includes(q));
+  if(sideFilter) list = list.filter(t => t.side === sideFilter);
+  $('#resultCount').textContent = list.length + ' / ' + trades.length;
+  if(list.length === 0){
+    gallery.innerHTML = `<div class="empty-state">
+      <div style="font-size:1.8rem; margin-bottom:8px">📈</div>
+      <strong>Aucune fiche pour l'instant</strong><br>
+      Ajoute ta première capture A4 via le formulaire.
+    </div>`;
+    return;
+  }
+  gallery.innerHTML = list.map(t => {
+    const stripe = t.side === 'short' ? 'stripe-short' : t.side === 'watch' ? 'stripe-watch' : 'stripe-long';
+    const badgeClass = t.side === 'short' ? 'badge-short' : t.side === 'watch' ? 'badge-watch' : 'badge-long';
+    return `
+    <article class="card" data-id="${t.id}">
+      <div class="card-stripe ${stripe}"></div>
+      <div class="card-img-wrap" data-zoom="${t.id}">
+        <img loading="lazy" src="${t.image}" alt="${escapeHtml(t.ticker)}">
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="ticker">${escapeHtml(t.ticker || '—')}</div>
+          ${t.side ? `<span class="badge ${badgeClass}">${escapeHtml(t.side)}</span>` : ''}
+        </div>
+        <div class="card-meta">
+          ${t.date ? `📅 ${escapeHtml(t.date)}` : ''}
+          ${t.tf ? `⏱ ${escapeHtml(t.tf)}` : ''}
+          ${t.entry ? `↗ ${t.entry}` : ''}
+          ${t.exit ? `🎯 ${t.exit}` : ''}
+        </div>
+        ${t.notes ? `<div class="card-note">${escapeHtml(t.notes)}</div>` : ''}
+        <div class="card-actions">
+          <button class="btn btn-secondary btn-sm" data-edit="${t.id}">Éditer</button>
+          <button class="btn btn-danger btn-sm" data-del="${t.id}">Suppr.</button>
+          <button class="btn btn-secondary btn-sm" data-zoom="${t.id}" style="margin-left:auto">Zoom</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function escapeHtml(s=''){ return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])) }
+
+// ---- Upload robuste ----
+const uploadBox = $('#uploadBox');
+const imageInput = $('#imageInput');
+
+function setPreview(dataUrl, label=''){
+  if(dataUrl){
+    $('#uploadPreview').innerHTML = `<img src="${dataUrl}" alt="preview">${label ? `<div style="position:absolute;bottom:6px;right:8px;font-size:.7rem;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:6px">${label}</div>`:''}`;
+  } else {
+    $('#uploadPreview').innerHTML = '<span>Format A4 portrait – image entière</span>';
+  }
+}
+
+function handleFile(file){
+  if(!file) return;
+  if(!file.type.startsWith('image/')) { toast('Fichier non image'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentImageDataUrl = e.target.result;
+    setPreview(currentImageDataUrl);
+    // reset l'input pour pouvoir re-sélectionner le même fichier ensuite
+    imageInput.value = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+// clic sur la zone d'upload
+uploadBox.addEventListener('click', (e) => {
+  e.preventDefault();
+  imageInput.click();
+});
+// drag & drop
+uploadBox.addEventListener('dragover', e=> { e.preventDefault(); uploadBox.classList.add('dragover')});
+uploadBox.addEventListener('dragleave', ()=> uploadBox.classList.remove('dragover'));
+uploadBox.addEventListener('drop', e=> { 
+  e.preventDefault(); uploadBox.classList.remove('dragover'); 
+  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); 
+});
+// sélection fichier
+imageInput.addEventListener('change', ()=> { 
+  if(imageInput.files[0]) handleFile(imageInput.files[0]);
+});
+
+// ---- Form submit ----
+$('#tradeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if(!currentImageDataUrl && !editingId){ toast('Ajoutez une image'); return; }
+  const data = {
+    id: editingId || 't_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+    ticker: $('#f_ticker').value.trim().toUpperCase(),
+    date: $('#f_date').value,
+    side: $('#f_side').value,
+    tf: $('#f_tf').value.trim(),
+    entry: $('#f_entry').value,
+    exit: $('#f_exit').value,
+    notes: $('#f_notes').value.trim(),
+    createdAt: Date.now()
+  };
+  if(currentImageDataUrl) data.image = currentImageDataUrl;
+
+  if(editingId){
+    const idx = trades.findIndex(t=>t.id===editingId);
+    if(idx >= 0){
+      if(!data.image) data.image = trades[idx].image;
+      data.createdAt = trades[idx].createdAt;
+      trades[idx] = data;
+      toast('Fiche mise à jour');
+    }
+    cancelEdit();
+  } else {
+    trades.unshift(data);
+    toast('Fiche ajoutée');
+    e.target.reset();
+    currentImageDataUrl = null;
+    imageInput.value = '';
+    setPreview(null);
+    document.getElementById('f_date').valueAsDate = new Date();
+  }
+  save(); render();
+});
+
+function startEdit(id){
+  const t = trades.find(x=>x.id===id); if(!t) return;
+  editingId = id;
+  $('#f_ticker').value = t.ticker;
+  $('#f_date').value = t.date || '';
+  $('#f_side').value = t.side || 'long';
+  $('#f_tf').value = t.tf || '';
+  $('#f_entry').value = t.entry || '';
+  $('#f_exit').value = t.exit || '';
+  $('#f_notes').value = t.notes || '';
+  currentImageDataUrl = null;
+  imageInput.value = '';
+  setPreview(t.image, 'Image actuelle – cliquez la zone d\'upload pour remplacer');
+  $('#submitBtn').textContent = '💾 Enregistrer les modifications';
+  $('#cancelEditBtn').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function cancelEdit(){
+  editingId = null;
+  $('#tradeForm').reset();
+  currentImageDataUrl = null;
+  imageInput.value = '';
+  setPreview(null);
+  $('#submitBtn').textContent = '+ Ajouter à la galerie';
+  $('#cancelEditBtn').style.display = 'none';
+  document.getElementById('f_date').valueAsDate = new Date();
+}
+$('#cancelEditBtn').addEventListener('click', cancelEdit);
+
+// Gallery actions
+$('#gallery').addEventListener('click', e=>{
+  const del = e.target.closest('[data-del]');
+  const edit = e.target.closest('[data-edit]');
+  const zoom = e.target.closest('[data-zoom]');
+  if(del){
+    const id = del.getAttribute('data-del');
+    if(confirm('Supprimer cette fiche ?')){
+      trades = trades.filter(t=>t.id !== id);
+      save(); render(); toast('Supprimé');
+    }
+  } else if(edit){ startEdit(edit.getAttribute('data-edit')); }
+  else if(zoom){ openLightbox(zoom.getAttribute('data-zoom')); }
+});
+
+function openLightbox(id){
+  const t = trades.find(x=>x.id===id); if(!t) return;
+  $('#lightboxImg').src = t.image;
+  $('#lightbox').classList.add('open');
+}
+$('#lightboxClose').addEventListener('click', ()=> $('#lightbox').classList.remove('open'));
+$('#lightbox').addEventListener('click', e=> { if(e.target.id==='lightbox') $('#lightbox').classList.remove('open') });
+
+// Search
+$('#searchInput').addEventListener('input', render);
+$('#filterSide').addEventListener('change', render);
+
+// Export / Import
+$('#btnExport').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(trades, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'journal-bourse-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(a.href); toast('Export téléchargé');
+});
+$('#btnImport').addEventListener('click', ()=> $('#importFile').click());
+$('#importFile').addEventListener('change', async e=>{
+  const file = e.target.files[0]; if(!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if(!Array.isArray(data)) throw new Error('Format invalide');
+    if(confirm(`Importer ${data.length} fiches ? Cela remplacera vos fiches actuelles.`)){
+      trades = data; save(); render(); toast('Import OK');
+    }
+  } catch(err){ alert('Import échoué: '+err.message) }
+  e.target.value = '';
+});
+$('#btnClear').addEventListener('click', ()=>{
+  if(confirm('Effacer TOUTES les fiches locales ?')){
+    trades = []; save(); render(); toast('Journal vidé');
+  }
+});
+
+// Init
+document.getElementById('f_date').valueAsDate = new Date();
+load(); render(); updateStats();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0a742c4c8342a52',t:'MTc4MTI1MDU4Ng=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
